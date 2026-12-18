@@ -54,6 +54,7 @@ export function Chat(props: { conversation?: Conversation; onOpenHistory?: () =>
   };
 
   const newChat = () => {
+    if (busy) return;
     reset();
     setAttachments([]);
     setSelected(undefined);
@@ -181,8 +182,15 @@ export function Chat(props: { conversation?: Conversation; onOpenHistory?: () =>
             ))}
           </ActionPanel.Submenu>
         ))}
-        <Action title="New Conversation" icon={Icon.Plus} shortcut={Keyboard.Shortcut.Common.New} onAction={newChat} />
-        {props.onOpenHistory ? (
+        {!busy ? (
+          <Action
+            title="New Conversation"
+            icon={Icon.Plus}
+            shortcut={Keyboard.Shortcut.Common.New}
+            onAction={newChat}
+          />
+        ) : null}
+        {props.onOpenHistory && !busy ? (
           <Action
             title="History"
             icon={Icon.Clock}
@@ -253,7 +261,10 @@ export function Chat(props: { conversation?: Conversation; onOpenHistory?: () =>
               accessories={t.attachments ? [{ icon: Icon.Paperclip, tooltip: t.attachments.join(", ") }] : []}
               detail={
                 <List.Item.Detail
-                  markdown={renderTurn(t.answer, t.tools) || "_…_"}
+                  markdown={
+                    [renderTurn(t.answer, t.tools), t.error].filter(Boolean).join("\n\n") ||
+                    (t.done ? "_No response_" : "_…_")
+                  }
                   metadata={
                     usageRows(t.usage).length ? (
                       <List.Item.Detail.Metadata>

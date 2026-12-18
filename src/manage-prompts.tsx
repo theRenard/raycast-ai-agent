@@ -28,7 +28,8 @@ function PromptForm(props: { prompt?: PromptTemplate; onSave: (p: PromptTemplate
       <Form.Checkbox id="replace" label="Offer “Replace Selection”" defaultValue={props.prompt?.replace ?? false} />
       <Form.Checkbox
         id="allowTools"
-        label="Allow the agent to use tools (read files, run commands)"
+        label="Allow tool permission requests"
+        info="When off, Raycast rejects permission requests and asks the agent to work only with the supplied text. Agent-internal tools may still be available."
         defaultValue={props.prompt?.allowTools ?? false}
       />
     </Form>

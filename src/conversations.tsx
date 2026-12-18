@@ -25,14 +25,14 @@ export default function Conversations() {
                 content={c.turns.map((t) => `Q: ${t.prompt}\nA: ${t.answer}`).join("\n\n")}
               />
               <Action
-                title="Delete"
+                title="Remove from History"
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
                 shortcut={{ modifiers: ["ctrl"], key: "x" }}
                 onAction={() => update((p) => p.filter((x) => x.id !== c.id))}
               />
               <Action
-                title="Delete All"
+                title="Clear History"
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
                 onAction={() => update(() => [])}

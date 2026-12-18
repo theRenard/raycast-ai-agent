@@ -9,7 +9,7 @@ import {
   Toast,
   Keyboard,
 } from "@raycast/api";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAgent } from "./useAgent";
 import { renderTurn } from "./acp";
 import { browserPage } from "./context";
@@ -58,15 +58,27 @@ async function build(props: Props): Promise<{ message: string; display: string }
 
 /** Shared UI for "do X to the selected text" commands. */
 export function SelectionCommand(props: Props) {
-  const { turns, busy, send, retry, cancel, settings, setSetting } = useAgent();
+  const { turns, busy, send, retry, cancel, settings, setSetting } = useAgent({
+    allowTools: props.allowTools ?? false,
+  });
   const started = useRef(false);
+  const [inputError, setInputError] = useState<string>();
+
+  const run = () => {
+    setInputError(undefined);
+    build(props)
+      .then(({ message, display }) => send(message, display))
+      .catch((e) => {
+        const message = String(e.message ?? e);
+        setInputError(message);
+        showToast({ style: Toast.Style.Failure, title: message });
+      });
+  };
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    build(props)
-      .then(({ message, display }) => send(message, display))
-      .catch((e) => showToast({ style: Toast.Style.Failure, title: String(e.message ?? e) }));
+    run();
   }, []);
 
   // A retry appends a turn, so always show the latest one.
@@ -76,7 +88,7 @@ export function SelectionCommand(props: Props) {
   return (
     <Detail
       navigationTitle={props.title}
-      isLoading={busy || !turn}
+      isLoading={busy || (!turn && !inputError)}
       metadata={
         usageRows(turn?.usage).length ? (
           <Detail.Metadata>
@@ -86,18 +98,23 @@ export function SelectionCommand(props: Props) {
           </Detail.Metadata>
         ) : undefined
       }
-      markdown={turn ? renderTurn(answer, turn.tools) || "_…_" : "_Reading selection…_"}
+      markdown={
+        turn
+          ? [renderTurn(answer, turn.tools), turn.error].filter(Boolean).join("\n\n") ||
+            (turn.done ? "_No response_" : "_…_")
+          : (inputError ?? "_Reading selection…_")
+      }
       actions={
         <ActionPanel>
           {answer && props.replaceable ? <Action.Paste title="Replace Selection" content={answer} /> : null}
           {answer ? <Action.CopyToClipboard title="Copy" content={answer} /> : null}
           {answer && !props.replaceable ? <Action.Paste title="Paste" content={answer} /> : null}
-          {!busy && turn ? (
+          {!busy && (turn || inputError) ? (
             <Action
               title="Try Again"
               icon={Icon.ArrowClockwise}
               shortcut={Keyboard.Shortcut.Common.Refresh}
-              onAction={retry}
+              onAction={inputError ? run : retry}
             />
           ) : null}
           {busy ? (

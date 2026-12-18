@@ -128,7 +128,7 @@
     {
       "name": "permissionPolicy",
       "title": "Tool Permissions",
-      "description": "What to do when the agent wants to run a tool (edit files, run commands\u2026)",
+      "description": "What to do when the agent requests permission to use a tool",
       "type": "dropdown",
       "required": false,
       "default": "ask",
@@ -181,7 +181,8 @@
     "build": "ray build",
     "dev": "ray develop",
     "lint": "ray lint",
-    "fix-lint": "ray lint --fix"
+    "fix-lint": "ray lint --fix",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "overrides": {
     "minimatch@>=7 <11.0.1": "^11.0.8"
