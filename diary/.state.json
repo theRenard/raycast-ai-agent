@@ -1,6 +1,19 @@
 {
   "version": 1,
-  "lastCommit": null,
-  "generatedAt": null,
-  "entries": {}
+  "lastCommit": "ddb5ab3bd7416adefb0ac6d7c391547b100e4b9d",
+  "generatedAt": "2026-12-18T22:06:42.940551+00:00",
+  "entries": {
+    "entries/2026-11-an-agent-in-the-launcher.md": {
+      "sha": "a45dc2eb553f7762e63618dfc73146df1cae7189cab1ed92b2bb4869236a2b24",
+      "locked": false
+    },
+    "entries/2026-11-the-browser-comes-along.md": {
+      "sha": "9699ac2b79ce8a3c0bdb1f54d4a87bce2f45fe7f298949c41a82ced2d5ad1ff1",
+      "locked": false
+    },
+    "entries/2026-12-a-conversation-with-a-memory.md": {
+      "sha": "37976485bdf20b723d86fd16d9153f25fdb30549743b3dbf7db7616ea13bc7c2",
+      "locked": false
+    }
+  }
 }
